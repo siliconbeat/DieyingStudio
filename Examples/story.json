@@ -1,0 +1,16 @@
+{
+  "name": "冬日散步",
+  "pages": [
+    {
+      "layout": "上大下二", "ratio": "3:4", "split": 0.54, "margin": 1.4, "gap": 0.8,
+      "cells": [
+        {"asset": 1, "look": "蓝调", "grade": {"ev": 0.12}, "placement": {"zoom": 1.12, "x": 0.15, "y": 0.30}},
+        {"asset": 2, "look": "暖食", "grade": {"mix": {"橙": {"light": 6}}}},
+        {"asset": 3, "look": "胶片"}
+      ],
+      "caption": {"title": "冬日散步", "subtitle": "A WINTER WALK", "align": "中", "y": 34, "size": 7}
+    },
+    {"ratio": "3:4", "cells": [{"asset": 2, "look": "暖食"}]},
+    {"page": 1, "selected": false}
+  ]
+}

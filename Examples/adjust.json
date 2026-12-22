@@ -1,0 +1,13 @@
+{
+  "name": "冬日散步 · 第二版",
+  "edits": [
+    {
+      "page": 1,
+      "slots": [
+        {"slot": 2, "grade": {"highlights": -33}, "placement": {"zoom": 1.08}}
+      ],
+      "caption": {"y": 30}
+    },
+    {"page": 2, "slots": [{"slot": 1, "look": "自动", "grade": {"vibrance": 8}}]}
+  ]
+}
