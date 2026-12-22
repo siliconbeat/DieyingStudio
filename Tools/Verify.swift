@@ -27,6 +27,7 @@ import UniformTypeIdentifiers
         var book = Book(name: "测试 / 海岸线")
         book.add(report.incoming, makePages: true)
         try metadataTests(book, root: root, qa: qa)
+        try smartTests(book, root: root, qa: qa)
         for i in 0..<9 { book.pages[i].cells[0].grade = Look.builtins[i].grade }
         var pages: [Page] = []
         for l in Layout.allCases {

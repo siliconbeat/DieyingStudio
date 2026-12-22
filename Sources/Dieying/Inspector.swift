@@ -243,6 +243,7 @@ struct Develop: View {
                 }
                 Button("粘贴调色") { if let g = s.copied { s.edit { $0.grade = g } } }.disabled(s.copied == nil)
                 Divider()
+                Button("按每张照片统一色调…") { s.showSmart(.tone) }.disabled(s.book.assets.count < 2)
                 Button("应用到本张所有格子") { if let g = s.book.cell?.grade { s.apply(g, toAll: false) } }.disabled(
                     s.book.page?.layout == .single)
                 Button("应用到已勾选作品的全部照片") { if let g = s.book.cell?.grade { s.apply(g, toAll: true) } }.disabled(

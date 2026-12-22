@@ -2,11 +2,11 @@
 
 用 Mac 整理和编辑一组照片。从选片、单张调色、拼图、封面排字，到逐张检查分享时保留的信息，都能在同一个项目中完成。
 
-A native macOS photo editor and local command-line tool for non-destructive adjustments, collages, contact sheets and metadata-aware export. Built with SwiftUI, Core Image and ImageIO. No third-party dependencies.
+A native macOS photo editor and local command-line tool for non-destructive editing, near-duplicate selection, group color matching and subject-aware collages. Built with SwiftUI, Core Image, Vision and ImageIO. No third-party dependencies.
 
 ![叠映编辑器，展示用三张示例插画制作的封面](Docs/editor.png)
 
-**1.1.0** · macOS 14 及以上 · [批处理指南](Docs/Batch.md) · [排版示例](Examples/story.json) · [局部修改示例](Examples/adjust.json) · [MIT 许可](LICENSE)
+**1.2.0** · macOS 14 及以上 · [智能整理](Docs/Smart.md) · [批处理指南](Docs/Batch.md) · [排版示例](Examples/story.json) · [局部修改示例](Examples/adjust.json) · [MIT 许可](LICENSE)
 
 ## 安装
 
@@ -20,6 +20,20 @@ open "build/叠映.app"
 ```
 
 将 `build/叠映.app` 拖到「应用程序」即可长期使用。完整构建包含中文界面、图标、照片选择器、项目包关联和命令行助手。脚本按当前 Mac 的架构编译并进行本机临时签名，未做 Apple 公证。重新构建前请先退出同一目录中的旧版。开发时也可以在 Xcode 打开 `Package.swift`。
+
+## 智能整理
+
+导入至少两张照片后，点击工具栏上的「智能整理」或按 ⇧⌘A。先预览，在当前面板中应用一次操作。按 ⌘Z 可以整次撤销。
+
+![叠映按照片的构图和重点区域推荐拼图](Docs/smart.png)
+
+| 功能 | 叠映会做什么 | 你可以调整什么 |
+| --- | --- | --- |
+| 相似筛选 | 比较原片，把相近画面分组，优先保留已勾选且有星标、细节清晰的照片 | 严格、标准、宽松三档，可换一张保留或跳过整组。只调整单张作品的勾选 |
+| 统一色调 | 从已有调色出发，逐张平衡明暗、色温、色调和饱和度，为夜景等特殊光线减弱调整 | 并排预览，选择整组中值或参考图，设置强度、范围和排除项 |
+| 拼图推荐 | 综合画幅、重点区域、清晰度和裁切损失，匹配格子并调整取景 | 自动选片或指定 2–9 张照片、画布比例和主图，可把备选一起加入 |
+
+三个功能都在本机运行。智能整理可以用 [`cull`、`match`、`suggest`](Docs/Smart.md) 批量执行。命令默认只预览，显式指定输出时创建独立项目。1.1 的项目包可直接打开。
 
 ## 从一组照片开始
 
@@ -70,6 +84,7 @@ batch="$PWD/build/叠映.app/Contents/Helpers/DieyingBatch"
 | ⌘Z / ⇧⌘Z | 撤销 / 重做 |
 | ⌘B / ⇧⌘B | 查看原图 / 滑动对比，保留构图并隐藏调色和文字 |
 | ⌘D / ⌘J | 复制作品 / 新建拼图 |
+| ⇧⌘A | 智能整理 |
 | ⌘← / ⌘→ | 切换作品 |
 | ⇧⌘F / ⌘E | 专注预览 / 导出 |
 
@@ -86,9 +101,10 @@ batch="$PWD/build/叠映.app/Contents/Helpers/DieyingBatch"
 qa="$(mktemp -d)"
 ./Tools/test.sh "$qa"
 ./Tools/smoke.sh "$PWD/build/叠映.app/Contents/Helpers/DieyingBatch" "$qa/Fixtures"
+./Tools/review-test.sh
 ```
 
-测试覆盖各版式、三种元数据模式与三种格式组合、项目往返、局部修改、总览分页、取消和失败回滚。首次公开版在 Apple 芯片 Mac 上用 Xcode 27.3 验证。
+测试覆盖各版式、三种元数据模式与三种格式组合、相似组与手动保留、调色前后的实际亮度和色偏、主图分配、项目往返、局部修改、总览分页、取消和失败回滚。最后一条命令使用独立的 SwiftUI 窗口验证预览、应用、撤销、重做和保存。1.2.0 在 Apple 芯片 Mac 上用 Xcode 27.3 验证。
 
 欢迎提交 Issue 和 Pull Request。请说明 macOS、Xcode 版本、操作步骤与预期结果。复现问题时优先使用合成素材，请勿上传个人照片、项目包或含精确定位的日志。
 

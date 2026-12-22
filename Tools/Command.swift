@@ -9,6 +9,11 @@ enum Command {
           proof <project> <output-folder> [assets|pages]
           create <new.dieying> <file-or-folder> ...
           compose <project> <plan.json> <new.dieying>
+          cull <project> [--level strict|standard|broad] [--keep 2,5]
+          match <project> [--scope selected|all] [--reference auto|N] [--strength 0...100]
+          suggest <project> [--count 2...9] [--ratio auto|3:4|1:1|...] [--hero N] [--pick 1|2|3|all]
+          cull, match and suggest also accept [--assets 1,2,3] [--output new.dieying].
+          These three commands preview only unless --output is given. Numbers refer to assets.
           export <project> <output-folder> [--dry-run] [--metadata social|original|clean]
             [--scope selected|all|current|1,3,2] [--edge 100...8192|0] [--format jpeg|heic|png]
             [--quality 55...100] [--p3]
@@ -17,7 +22,10 @@ enum Command {
         """
     static func handles(_ args: [String]) -> Bool {
         guard let first = args.first else { return true }
-        return ["projects", "inspect", "proof", "create", "compose", "export", "--help", "help", "-h"].contains(
+        return [
+            "projects", "inspect", "proof", "create", "compose", "export", "cull", "match", "suggest", "--help",
+            "help", "-h",
+        ].contains(
             first)
     }
     static func emit(_ object: Any) throws {
@@ -39,6 +47,7 @@ enum Command {
     static func run(_ a: [String]) throws {
         switch a.first {
         case nil, "-h", "--help", "help": print(help)
+        case "cull", "match", "suggest": try SmartCommand.run(a)
         case "projects" where a.count == 1:
             try emit(
                 Disk.list().map {

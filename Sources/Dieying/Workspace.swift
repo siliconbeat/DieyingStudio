@@ -64,6 +64,12 @@ struct Workspace: View {
             } label: {
                 Image(systemName: "questionmark.circle").font(.system(size: 15))
             }.buttonStyle(.plain).foregroundStyle(Color.faint).help("操作指南")
+            Button {
+                s.showSmart()
+            } label: {
+                GlyphText(symbol: "sparkles", title: "智能整理")
+            }.buttonStyle(Flat(on: true)).disabled(s.book.assets.count < 2)
+                .help("相似筛选、统一色调与拼图推荐  ⇧⌘A")
             Menu {
                 Button("从文件或文件夹导入…") { s.openFiles() }
                 Button("从照片图库选择…") { s.picker = true }

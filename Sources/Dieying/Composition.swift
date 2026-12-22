@@ -107,6 +107,11 @@ struct Montage: View {
                         }.buttonStyle(.plain).help("将当前作品改为「\(l.rawValue)」").accessibilityLabel(l.rawValue)
                     }
                 }
+                Button {
+                    s.showSmart(.collage)
+                } label: {
+                    GlyphText(symbol: "sparkles", title: "按照片推荐拼图").frame(maxWidth: .infinity)
+                }.buttonStyle(Flat(on: true, small: true)).disabled(s.book.assets.count < 2)
                 Note("点击版式修改当前作品。点选格子后，从下方素材换图。")
                 if p.layout.adjustable {
                     Dial("分割比例", s.pageValue(\.split, 0.5), 0.25...0.75, 0.5, step: 0.01)

@@ -35,6 +35,7 @@ Looks.json
 *.mp4
 !Docs/editor.png
 !Docs/export.png
+!Docs/smart.png
 *.gif
 *.bmp
 *.psd

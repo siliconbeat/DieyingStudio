@@ -68,12 +68,15 @@ struct StudioCommands: Commands {
         }
         CommandGroup(replacing: .undoRedo) {
             Button("撤销") { if let v = text { v.undoManager?.undo() } else { s.undo() } }.keyboardShortcut("z")
-                .disabled(s.busy != nil)
+                .disabled(blocked)
             Button("重做") { if let v = text { v.undoManager?.redo() } else { s.redo() } }.keyboardShortcut(
                 "z", modifiers: [.shift, .command]
-            ).disabled(s.busy != nil)
+            ).disabled(blocked)
         }
         CommandMenu("作品") {
+            Button("智能整理…") { s.showSmart() }.keyboardShortcut("a", modifiers: [.command, .shift])
+                .disabled(blocked || s.book.assets.count < 2)
+            Divider()
             Group {
                 Button("上一张") { if let v = text { v.moveToBeginningOfLine(nil) } else { s.step(-1) } }
                     .keyboardShortcut(.leftArrow)
@@ -158,6 +161,8 @@ struct Root: View {
                     case .export: ExportSheet()
                     case .look: LookSheet()
                     case .guide: Guide()
+                    case .smart:
+                        if let root = s.root { SmartSheet(source: s.book, root: root, start: s.smartStart) }
                     }
                 }.environmentObject(s).preferredColorScheme(.dark).tint(Color.orangeKey).foregroundStyle(Color.pale)
             }

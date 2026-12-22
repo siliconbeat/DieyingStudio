@@ -23,6 +23,10 @@ open "$demo"
 
 `Story.dieying` 含三张作品，前两张已勾选。`Revision.dieying` 保持三张的顺序，只调整第一张的第二格、标题位置和第二张的调色。两个项目都能从桌面应用的「打开项目包」继续编辑。成品的实际目录见输出中的 `folder`。
 
+## 智能整理
+
+用 [智能整理指南](Smart.md) 中的命令对项目进行相似筛选、统一色调和拼图推荐。三个命令的素材编号与 `inspect` 一致。默认只预览，传入 `--output` 后才写入新项目。
+
 ## 已有项目
 
 在桌面应用中点「文件 → 复制项目编号」，项目会先保存。把下方的 `<project>` 替换为这个编号或带引号的项目包路径。`projects` 可列出本机项目库中的编号和名称。
@@ -33,6 +37,9 @@ inspect <project> [--details]
 proof <project> <output-folder> [assets|pages]
 create <new.dieying> <file-or-folder> ...
 compose <project> <plan.json> <new.dieying>
+cull <project> [--level standard] [--keep 2,5] [--output new.dieying]
+match <project> [--scope selected] [--reference auto] [--strength 65] [--output new.dieying]
+suggest <project> [--assets 1,2,3] [--ratio 3:4] [--hero 2] [--pick all] [--output new.dieying]
 export <project> <output-folder> [options]
 ```
 

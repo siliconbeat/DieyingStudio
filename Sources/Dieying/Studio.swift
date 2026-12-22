@@ -18,7 +18,7 @@ enum Tool: String, CaseIterable, Identifiable {
     }
 }
 enum Sheet: Identifiable {
-    case export, look, guide
+    case export, look, guide, smart
     var id: Self { self }
 }
 enum Scope: String, CaseIterable, Identifiable {
@@ -49,6 +49,7 @@ struct Dialog: Identifiable {
     @Published var toast: String?
     @Published var toastURL: URL?
     @Published var sheet: Sheet?
+    var smartStart = SmartTab.cull
     @Published var picker = false
     @Published var items: [PhotosPickerItem] = []
     @Published var makePages = true
