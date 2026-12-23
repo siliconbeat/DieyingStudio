@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f6f5f1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="用叠映调整的实拍照片。拖动竖线看调色，或并排比较完整原片和最后的取景。">
+<title>叠映 · 四组实拍对比</title>
+<style>
+:root { --ink:#222320; --muted:#686b65; --rule:#dadbd3; --paper:#f6f5f1; --accent:#fa9760; --orange:#a4421b; --radius:15px; color-scheme:light; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif; color:var(--ink); background:var(--paper); -webkit-font-smoothing:antialiased; }
+* { box-sizing:border-box }
+body,h1,h2,p,figure,dl,dt,dd { margin:0 }
+svg { display:block; width:20px; height:20px; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; fill:none; flex:none }
+button,a { cursor:pointer; color:inherit; font:inherit; -webkit-tap-highlight-color:transparent; touch-action:manipulation }
+button { border:0; padding:0; background:none; text-align:inherit }
+a { text-decoration:none }
+button:focus-visible,a:focus-visible { outline:3px solid #b44920; outline-offset:4px }
+button:disabled { cursor:default; opacity:.55 }
+[hidden] { display:none!important }
+#symbols { position:absolute; width:0; height:0; overflow:hidden }
+.wrap { width:min(1110px, calc(100% - 96px)); margin-inline:auto }
+header, .wordmark, .gh, .eyebrow, .count, .arrows,.caption,.tool,.tracks,footer,.modalTop,.modalNav { display:flex; align-items:center }
+header,.caption,.eyebrow,footer,.modalTop { justify-content:space-between }
+header { min-height:82px; border-bottom:1px solid var(--rule) }
+.wordmark { gap:11px; font-weight:680; font-size:20px; letter-spacing:.04em }
+.wordmark svg { width:37px;height:37px; stroke:none }
+.wordmark small { color:var(--muted); font:600 11px/1.4 -apple-system,system-ui,sans-serif; letter-spacing:.14em; margin-left:3px }
+.gh { font:550 14px system-ui; gap:8px; min-height:42px }
+.gh svg:first-child { width:18px; height:18px }
+.gh svg:last-child { width:15px; height:15px }
+.gh:hover,.caption button:hover { color:var(--orange) }
+main { margin:clamp(25px,4.3vh,64px) auto clamp(21px,4.3vh,64px); display:grid; grid-template-columns:minmax(0,min(49%,max(403px,calc((100svh - 230px) * .75)))) minmax(0,1fr); column-gap:clamp(52px,6.4vw,108px); align-items:center }
+.media { grid-column:1; grid-row:1/4; min-width:0 }
+.stage { --split:50%; position:relative; width:100%; isolation:isolate; overflow:hidden; aspect-ratio:3/4; border-radius:var(--radius); background:#242525; box-shadow:0 11px 22px -17px #2c28184a; touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+.stage>img { width:100%; height:100%; position:absolute; inset:0; object-fit:cover; pointer-events:none }
+#pre { clip-path:inset(0 calc(100% - var(--split)) 0 0) }
+.chip { position:absolute; top:17px; padding:7px 15px; border-radius:22px; font-size:13px; letter-spacing:.04em; font-weight:600; background:#141619db; color:#fff9f3; line-height:1.4; box-shadow:0 1px 5px #00000012; transition:opacity .12s }
+.origin { left:17px }
+.final { right:17px; color:#261807; background:#ffb47e }
+#split { appearance:none; -webkit-appearance:none; margin:0; width:100%; height:100%; position:absolute; inset:0; z-index:4; opacity:0; touch-action:pan-y; cursor:ew-resize; background:transparent }
+#split::-webkit-slider-thumb { -webkit-appearance:none;width:1px;height:40px }
+#split::-moz-range-thumb { width:1px; height:40px; border:0 }
+.divider { position:absolute; left:var(--split); top:0; height:100%; width:2px; background:#fff; box-shadow:0 0 5px #24180066; transform:translateX(-50%); pointer-events:none }
+.knob { display:grid; place-items:center; width:44px; height:44px; position:absolute; top:50%; left:1px; transform:translate(-50%,-50%); border:1px solid #fff; border-radius:50%; background:#fffdf9f5; color:#2e2b24; box-shadow:0 2px 12px #17110635; transition:background-color .2s }
+.knob svg { width:24px; height:24px; stroke-width:1.85 }
+#split:focus-visible~.divider .knob,.stage:active .knob { background:#ffb47e; outline:3px solid #202024 }
+.stage[data-limit="true"] .divider { opacity:0 }
+.caption { min-height:44px; gap:8px; padding-top:6px; font-size:13px }
+.caption span { color:var(--muted) }
+.caption button { display:flex; align-items:center; gap:7px; min-height:38px; font-weight:580; white-space:nowrap }
+.caption svg { width:16px; height:16px }
+.intro,.notes,.actions { grid-column:2; width:100%; max-width:475px; min-width:0 }
+.intro { align-self:end; padding-top:12px }
+.eyebrow { gap:12px; margin:0 0 21px }
+.count { gap:16px; font-size:13px; font-weight:600; color:var(--orange); letter-spacing:.11em }
+.count b { background:var(--accent); display:block; height:2px; width:27px }
+#counter { font:500 13px/1.5 "SFMono-Regular",Consolas,monospace; letter-spacing:.08em; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums }
+.arrows,.modalNav { gap:9px }
+.circle { width:39px; height:39px; border:1px solid #cfd0c8; border-radius:999px; display:grid; place-items:center; transition:background .2s }
+.circle svg { width:18px;height:18px }
+.circle:hover,.soft:hover { border-color:#9c9d94; background:#fff }
+h1 { font-family:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif; font-size:clamp(33px,3.6vw,51px); line-height:1.27; letter-spacing:.015em; font-weight:750; text-wrap:balance }
+.notes { align-self:center; margin:17px 0 26px }
+#copy { font-size:clamp(15px,1.3vw,17px); line-height:1.95; color:#50534e; text-wrap:pretty; min-height:3.9em }
+dl { display:flex; margin-top:clamp(21px,3.2vh,37px); padding-block:21px; border-block:1px solid var(--rule) }
+dl div { display:flex; flex-direction:column; flex:1; gap:5px; padding-left:clamp(12px,2.1vw,34px); border-left:1px solid var(--rule) }
+dl div:first-child { padding-left:0; border-left:none }
+dt { font-size:13px; line-height:1.6; color:var(--muted) }
+dd { font-family:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,sans-serif; font-variant-numeric:tabular-nums; font-weight:530; font-size:clamp(19px,1.9vw,26px); white-space:nowrap; line-height:1.34; letter-spacing:-.025em }
+dd small { margin-left:4px; font-size:13px; font-weight:550; letter-spacing:0 }
+.actions { align-self:start; padding-bottom:36px }
+.tools { display:flex; gap:12px; width:100% }
+.tool { justify-content:center; gap:9px; min-height:49px; padding:9px 13px; border-radius:12px; border:1px solid #c9cac2; font-size:15px; font-weight:550; white-space:nowrap; transition:background .2s }
+.dark { background:#242623; border-color:#242623; color:#fff; flex:1.22 }
+.dark:hover { background:#41433d }
+.soft { flex:1 }
+.tool svg { width:19px; height:19px }
+.tracks { gap:14px; margin-top:clamp(26px,5.1vh,60px) }
+.thumb { flex:1; position:relative; width:100%; max-width:111px; aspect-ratio:1.18; border-radius:9px; background:#d8d8d2; overflow:hidden }
+.tracks:has(:nth-child(3):last-child) .thumb { max-width:none; aspect-ratio:1.56 }
+.thumb img { width:100%; height:100%; object-fit:cover; display:block; opacity:.82; transition:opacity .2s }
+.thumb[aria-pressed="true"] { outline:2px solid #be4b20; outline-offset:3px }
+.thumb:hover img,.thumb[aria-pressed="true"] img { opacity:1 }
+.thumb:focus-visible { outline:3px solid #292924; outline-offset:4px }
+footer { border-top:1px solid var(--rule); gap:20px; padding:20px 0 24px; color:var(--muted); font-size:12px; line-height:1.7 }
+footer a { display:flex; align-items:center; gap:7px; color:#41433e; font-size:13px; font-weight:520; white-space:nowrap }
+footer a:hover { text-decoration:underline; text-underline-offset:4px }
+footer svg { width:16px; height:16px }
+dialog { width:min(1130px,96vw); max-height:96svh; max-width:none; padding:22px; border:none; border-radius:20px; background:#1c1e21; color:white; overscroll-behavior:contain }
+dialog::backdrop { background:#111314c9; backdrop-filter:blur(7px) }
+body:has(dialog[open]) { overflow:hidden }
+.modalTop { margin:0 0 16px; gap:10px }
+.modalTop h2 { font-size:20px; font-weight:580 }
+.modalTop .circle { border-color:#55575b }
+.modalTop .circle:hover { background:#393b41; border-color:#888 }
+#close { margin-left:12px }
+.pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; background:#141517; border-radius:11px; overflow:hidden }
+.pair figure { position:relative; background:#101012 }
+.pair img { width:100%; height:min(72svh,calc((96vw - 55px)*.66667),705px); object-fit:contain; display:block }
+.modalCaption { margin:16px 0 0; font-size:14px; color:#d6d7d7; line-height:1.7 }
+#warning { color:#9d3717; padding:12px 0; line-height:1.7 }
+@media (max-width:1070px) {
+  .wrap { width:calc(100% - 68px) }
+  main { column-gap:5.7vw }
+  .actions { padding-bottom:0 }
+  .intro { padding-top:0 }
+  .eyebrow { margin-bottom:14px }
+  .notes { margin:14px 0 20px }
+  .tracks { margin-top:32px }
+  .tool { font-size:14px; gap:6px; padding-inline:9px }
+  dl { margin-top:20px; padding-block:16px }
+  .count { gap:11px }
+  .count b { width:18px }
+}
+@media (max-width:790px) {
+  .wrap { width:min(calc(100% - 40px),530px) }
+  header { min-height:63px }
+  .wordmark { font-size:18px; gap:9px }
+  .wordmark svg { width:32px; height:32px }
+  .wordmark small { font-size:10px; letter-spacing:.09em }
+  .gh { font-size:13px; gap:5px }
+  main { display:flex; flex-direction:column; align-items:stretch; margin:20px 0 25px }
+  .media,.intro,.actions,.notes { grid-column:auto; width:100%; max-width:none; margin:0; align-self:stretch }
+  .intro { order:1; margin-bottom:16px; position:relative }
+  .media { order:2 }
+  .actions { order:3; padding-bottom:0; display:flex; flex-direction:column-reverse; gap:20px; margin-top:10px }
+  .notes { order:4; margin-top:23px }
+  .eyebrow { margin:0 0 6px; height:18px }
+  h1 { font-size:clamp(25px,6.6vw,32px); padding-right:86px; line-height:1.3 }
+  .arrows { position:absolute; right:0; bottom:0; gap:8px }
+  .count,#counter { font-size:12px }
+  .circle { width:37px; height:37px }
+  .caption { font-size:12px; padding-top:4px; min-height:37px }
+  .stage { border-radius:13px }
+  .tracks { margin:0; gap:13px }
+  .thumb { max-width:none; aspect-ratio:1.35; border-radius:7px }
+  .thumb[aria-pressed="true"] { outline-offset:2px }
+  .tool { min-height:47px }
+  .chip { font-size:12px; padding:6px 12px; top:13px }
+  .origin { left:13px }
+  .final { right:13px }
+  #copy { font-size:15px; min-height:0 }
+  .knob { width:39px; height:39px }
+  dl { margin-top:19px; border-bottom:0; padding:17px 0 0 }
+  dl div { padding-left:18px }
+  footer { display:flex; flex-wrap:wrap; padding-top:17px; gap:12px }
+  dialog { padding:15px; border-radius:15px; width:96vw }
+  .modalTop { margin-bottom:12px }
+  .modalTop h2 { font-size:16px }
+  .modalTop .circle { width:34px; height:34px }
+  .modalCaption { margin-top:12px; font-size:13px }
+  .modalNav { gap:7px }
+  #close { margin-left:5px }
+  .pair { gap:4px }
+  .pair .chip { top:8px; font-size:11px; padding:4px 10px }
+  .pair .origin { left:8px }
+  .pair .final { right:8px }
+}
+@media (max-width:480px) and (orientation:portrait) {
+  .pair { grid-template-columns:1fr; gap:5px }
+  .pair img { height:min(36svh,420px) }
+  .pair .final { left:8px;right:auto }
+  .modalCaption { margin-top:9px; font-size:12px }
+}
+@media (max-width:365px) {
+  .wrap {width:calc(100% - 30px)}
+  .wordmark small { display:none }
+  .tool { font-size:13px }
+  h1 { font-size:23px }
+  .arrows { gap:5px }
+  .tools { gap:8px }
+  .caption { font-size:11px }
+  .tracks { gap:10px }
+  .modalNav { gap:4px }
+  .modalTop h2 { font-size:14px }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none!important } }
+#outline { position:absolute; border:2px solid #fff; outline:1px solid #291b1370; background:linear-gradient(to right,transparent 33.17%,#ffffffa8 33.33%,transparent 33.5%,transparent 66.5%,#ffffffa8 66.66%,transparent 66.83%),linear-gradient(to bottom,transparent 33.17%,#ffffffa8 33.33%,transparent 33.5%,transparent 66.5%,#ffffffa8 66.66%,transparent 66.83%); box-shadow:0 0 0 1500px #1414148a; pointer-events:none }
+.pair figure { overflow:hidden }
+.pair .chip { z-index:1 }
+.cropFoot { display:flex; align-items:center; gap:16px; justify-content:space-between; margin-top:13px }
+.cropFoot p { margin:0 }
+#mark { font-size:14px; color:#fff; border:1px solid #747570; border-radius:999px; padding:9px 16px; white-space:nowrap; line-height:1.4 }
+#mark[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:#201507 }
+#layout { display:inline-flex; font-size:13px; padding:5px 10px; line-height:1.4; color:#6d6d66; background:#e9e9e1; border-radius:6px; letter-spacing:.03em; vertical-align:middle; align-items:center; font-family:system-ui; margin-left:14px; font-weight:500 }
+dialog[data-horizontal=true] .pair img { height:min(46svh,calc((96vw - 55px)*.282),335px) }
+dialog[data-horizontal=true] { width:min(1360px,96vw) }
+@media(min-width:1000px) {
+  .wrap { width:min(1310px,calc(100% - 116px)) }
+  main { width: min(1110px,100%); margin-block:clamp(28px,6vh,80px) }
+  main[data-wide=true] { width:100%; grid-template-columns:minmax(0,1fr) clamp(330px,28vw,385px); column-gap:clamp(34px,4.5vw,74px); margin-block:clamp(36px,6.7vh,100px) }
+  main[data-wide=true] .intro,main[data-wide=true] .actions { padding:0 }
+  main[data-wide=true] h1 { font-size:clamp(36px,3.7vw,47px) }
+  main[data-wide=true] .eyebrow { margin-bottom:14px }
+  main[data-wide=true] .notes { margin:14px 0 21px }
+  main[data-wide=true] #copy { line-height:1.9; font-size:16px }
+  main[data-wide=true] dl { padding-block:14px; margin-top:17px }
+  main[data-wide=true] dl div { padding-left:18px }
+  main[data-wide=true] dl div:first-child { padding-left:0 }
+  main[data-wide=true] dd { font-size:22px }
+  main[data-wide=true] .tracks { margin-top:25px }
+  main[data-wide=true] .tool { padding-inline:10px }
+}
+@media(max-width:999px) and (min-width:791px) {
+  main[data-wide=true] { grid-template-columns:1fr 1fr; grid-template-rows:auto auto auto; gap:14px 30px }
+  main[data-wide=true] .media { grid-column:1/-1; grid-row:1 }
+  main[data-wide=true] .intro { grid-area:2/1 }
+  main[data-wide=true] .notes { grid-area:3/1; margin:0 }
+  main[data-wide=true] .actions { grid-area:2/2/4/3; align-self:center }
+  main[data-wide=true] .intro,main[data-wide=true] .notes,main[data-wide=true] .actions { max-width:100% }
+}
+@media(max-width:790px) {
+  main[data-wide=true] .chip { top:9px; padding:4px 9px; font-size:11px }
+  main[data-wide=true] .origin { left:9px }
+  main[data-wide=true] .final { right:9px }
+  main[data-wide=true] .knob { width:35px;height:35px }
+  #layout { font-size:11px; padding:4px 7px; margin-left:10px }
+  .cropFoot { flex-wrap:wrap; gap:10px; margin-top:11px }
+  #mark { padding:7px 13px; font-size:13px }
+  .modalTop { margin-bottom:12px }
+}
+@media(max-width:620px) {
+  .wordmark small { display:none }
+  .pair { grid-template-columns:1fr; gap:6px }
+  dialog[data-horizontal=true] .pair img { height:min(27svh,calc((96vw - 30px)*.5625)) }
+  dialog[data-horizontal=true] .pair .final { left:8px;right:auto }
+  .pair .chip { padding:4px 8px; font-size:11px }
+}
+
+footer nav { display:flex; align-items:center; gap:20px; flex-wrap:wrap }
+footer a { font-size:13px }
+[data-wide=true] .thumb { aspect-ratio:1.34 }
+.thumb { max-width:none }
+@media(max-width:1040px){footer{flex-wrap:wrap;gap:10px}}
+@media(max-width:380px){.intro[data-id="chicken"] #layout{display:none}}
+@media(min-width:791px) and (max-width:910px){.intro[data-id="chicken"] h1{font-size:30px}}
+</style>
+</head>
+<body>
+<svg id="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></symbol>
+<symbol id="compare" viewBox="0 0 24 24"><rect x="2.5" y="4" width="8" height="16" rx="2"/><rect x="13.5" y="4" width="8" height="16" rx="2"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.75" d="M7.5 5v14m9-14v14"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8z"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+</svg>
+<div class="wrap">
+<header>
+  <div class="wordmark">
+    <svg aria-hidden="true" viewBox="0 0 40 40">
+      <rect width="40" height="40" rx="10" fill="#202c39"/>
+      <rect x="7" y="7" width="22" height="24" rx="3" transform="rotate(-13 18 19)" fill="#ff9859"/>
+      <g transform="rotate(7 22 21)"><rect x="11.5" y="9" width="21" height="24" rx="3" fill="#fff0d6"/>
+        <circle cx="26" cy="15" r="3.1" fill="#ef6d3d"/><path d="M13 22q4-6 10-2t8 1v9H13Z" fill="#598992"/>
+        <path d="M13 25q6 3 11 0t7-2v8H13Z" fill="#284758"/>
+      </g>
+    </svg>
+    叠映<small>DIEYING STUDIO</small>
+  </div>
+  <a class="gh" href="https://github.com/siliconbeat/DieyingStudio" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看叠映源代码，在新标签页打开">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg>GitHub
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+  </a>
+</header>
+<noscript><p>启用 JavaScript 即可拖动对比。下图左侧是原片，右侧是成片。</p><img style="max-width:100%" src="media/overview.jpg" alt="修图前后对比"></noscript>
+<main hidden id="app">
+  <section aria-label="同一构图的调色对比" class="media">
+    <div class="stage" id="stage">
+      <img id="post" alt="" draggable="false">
+      <img id="pre" alt="" draggable="false">
+      <span class="chip origin" id="tagPre">调色前</span>
+      <span class="chip final" id="tagPost">调色后</span>
+      <input id="split" type="range" min="0" max="100" value="50" step="1" aria-label="调色前画面占比" aria-describedby="hint">
+      <div aria-hidden="true" class="divider"><div class="knob">
+        <svg viewBox="0 0 24 24"><path d="m8.5 7.5-4.5 4.5 4.5 4.5m7-9 4.5 4.5-4.5 4.5"/></svg>
+      </div></div>
+    </div>
+    <div class="caption">
+      <span id="hint">左右拖动，比较同一构图下的色调</span>
+      <button id="demo" aria-pressed="false"><svg aria-hidden="true"><use href="#play"/></svg><b id="demoText">自动对比</b></button>
+    </div>
+  </section>
+  <section class="intro">
+    <div class="eyebrow">
+      <div class="count">实拍对比<b aria-hidden="true"></b><span id="counter"></span></div>
+      <div class="arrows">
+        <button id="prev" class="circle" aria-label="上一张"><svg aria-hidden="true"><use href="#back"/></svg></button>
+        <button id="next" class="circle" aria-label="下一张"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+    <h1 aria-live="polite"><span id="title"></span><small id="layout"></small></h1>
+  </section>
+  <section class="notes" aria-label="修图说明">
+    <p id="copy"></p><dl id="settings" aria-label="部分修图参数"></dl>
+  </section>
+  <section class="actions" aria-label="查看原片与下载">
+    <div class="tools">
+      <button class="tool dark" id="open" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#compare"/></svg>原片与成片</button>
+      <a class="tool soft" id="download" download><svg aria-hidden="true"><use href="#down"/></svg>下载 GIF</a>
+    </div>
+    <nav class="tracks" id="tracks" aria-label="切换照片"></nav>
+  </section>
+</main>
+<div id="warning" role="alert" hidden>有图片未能载入，请将网页和 media 文件夹放在同一目录后重新打开。</div>
+<footer>
+  <span>实拍照片经叠映调整构图与色调，展示图已缩小并移除拍摄信息。</span>
+  <nav aria-label="四组总览"><a href="media/overview.jpg" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#compare"/></svg>查看静态总览</a>
+  <a id="cover" download="Dieying-comparison.gif"><svg aria-hidden="true"><use href="#down"/></svg>下载四组对比 GIF</a></nav>
+</footer>
+</div>
+<dialog id="pair" aria-labelledby="modalName">
+  <div class="modalTop">
+    <h2 id="modalName"></h2>
+    <div class="modalNav">
+      <button class="circle" id="prevPair" aria-label="上一张"><svg aria-hidden="true"><use href="#back"/></svg></button>
+      <button class="circle" id="nextPair" aria-label="下一张"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <button class="circle" id="close" aria-label="关闭对照"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+    </div>
+  </div>
+  <div class="pair">
+    <figure><img id="full" alt=""><div id="outline" aria-hidden="true" hidden></div><figcaption class="chip origin">完整原片</figcaption></figure>
+    <figure><img id="result" alt=""><figcaption class="chip final">最终成片</figcaption></figure>
+  </div>
+  <div class="cropFoot"><p class="modalCaption" id="framing"></p><button id="mark" aria-pressed="false">显示裁切框</button></div>
+</dialog>
+<script>
+'use strict'
+const photos = [
+  {
+    "id": "lake",
+    "name": "山湖倒影",
+    "note": "两岸的山坡把视线引向远处的山谷。提亮背光的树林，再压低云层的亮度，水面和山影就分开了。",
+    "framing": "保留左右两岸，主要裁去上方的天空，给湖面的倒影留出空间。",
+    "ratio": "2.35∶1",
+    "w": 1680,
+    "h": 715,
+    "settings": [
+      [
+        "阴影",
+        "+37"
+      ],
+      [
+        "高光",
+        "−38"
+      ],
+      [
+        "纹理",
+        "+14"
+      ]
+    ],
+    "crop": [
+      0,
+      0.20444444444444446,
+      1,
+      0.7566137566137566
+    ]
+  },
+  {
+    "id": "light",
+    "name": "湖畔晨光",
+    "note": "晨光从左侧照进来。稍微提亮岸边的树木，保留远山前的薄雾和水面上的冷色倒影。",
+    "framing": "保持 16∶9，裁掉左侧黑边和右侧高楼，让视线落在晨雾中的山脊上。",
+    "ratio": "16∶9",
+    "w": 1680,
+    "h": 945,
+    "settings": [
+      [
+        "阴影",
+        "+29"
+      ],
+      [
+        "高光",
+        "−23"
+      ],
+      [
+        "纹理",
+        "+14"
+      ]
+    ],
+    "crop": [
+      0.03789507520110836,
+      0.17218543046357607,
+      0.8277496581767801,
+      0.827814569536424
+    ]
+  },
+  {
+    "id": "tower",
+    "name": "金顶楼阁",
+    "note": "屋檐底下有一排红柱，原片里不太显眼。提亮暗处，稍微压住云层的高光，金色屋顶就更突出了。",
+    "framing": "从横幅中取出竖幅，让楼阁居中，左边留一座高塔，下方保留石桥。",
+    "ratio": "3∶4",
+    "w": 1152,
+    "h": 1536,
+    "settings": [
+      [
+        "阴影",
+        "+36"
+      ],
+      [
+        "高光",
+        "−46"
+      ],
+      [
+        "纹理",
+        "+9"
+      ]
+    ],
+    "crop": [
+      0.10609375,
+      0,
+      0.5625,
+      1
+    ]
+  },
+  {
+    "id": "chicken",
+    "name": "顺德桑拿湛江鸡",
+    "note": "锅沿反光很亮，鸡肉上面罩着一层蒸汽。压低高光，稍微增加曝光和纹理，留住刚开锅的热气。",
+    "framing": "裁掉部分桌面和餐具，让铜锅填满画面，保留锅沿和蒸汽。",
+    "ratio": "3∶4",
+    "w": 936,
+    "h": 1248,
+    "settings": [
+      [
+        "曝光",
+        "+0.19",
+        "EV"
+      ],
+      [
+        "高光",
+        "−29"
+      ],
+      [
+        "纹理",
+        "+20"
+      ]
+    ],
+    "crop": [
+      0.05983739837398375,
+      0.12715447154471546,
+      0.8130081300813008,
+      0.8130081300813008
+    ]
+  }
+]
+const localFiles = location.protocol==='file:'
+const media = key => 'media/' + key
+const $ = id => document.getElementById(id)
+const fmt = value => String(value).padStart(2,'0')
+const pair = $('pair'), stage = $('stage'), split = $('split')
+const label = $('demoText'), reduced = matchMedia('(prefers-reduced-motion: reduce)')
+let page = 0, frame = 0, version = 0, running = false
+const tracks = photos.map((photo,i)=>{
+  const button = document.createElement('button')
+  button.className='thumb'
+  button.setAttribute('aria-label', '查看' + photo.name)
+  button.title = photo.name
+  const image = new Image()
+  image.src=media(photo.id+'-thumb.jpg')
+  image.alt=''
+  button.append(image)
+  button.onclick=()=>show(i)
+  $('tracks').append(button)
+  return button
+})
+function setSplit(v) {
+  const value = Math.min(100,Math.max(0,Math.round(v)))
+  split.value = value
+  split.setAttribute('aria-valuetext','调色前 '+value+'%，调色后 '+(100-value)+'%')
+  stage.style.setProperty('--split',value+'%')
+  stage.dataset.limit = String(value===0 || value===100)
+  $('hint').textContent = value===0 || value===100 ? '拖动画面，返回同构图对比':'左右拖动，比较同一构图下的色调'
+  const width = stage.clientWidth || 350
+  const pad = Math.min(34,100 * 107/width)
+  $('tagPre').style.opacity = value < pad ? 0:1
+  $('tagPost').style.opacity = value > 100-pad ? 0:1
+}
+function playback(active) {
+  cancelAnimationFrame(frame)
+  running = active
+  $('demo').setAttribute('aria-pressed',String(active))
+  $('demo').querySelector('use').setAttribute('href',active ? '#pause':'#play')
+  label.textContent=active ? '暂停对比':'自动对比'
+  if (!active) return
+  const start=performance.now()
+  function animate(now) {
+    if (!running) return
+    const t=((now-start)%6600)/3300
+    const u=t<1 ? t:2-t
+    const v=reduced.matches ? Number(u>=.5):Math.max(0,Math.min(1,(u-.25)*2))
+    setSplit(100-100*v*v*(3-2*v))
+    frame=requestAnimationFrame(animate)
+  }
+  frame=requestAnimationFrame(animate)
+}
+function showPair() {
+  const photo=photos[page]
+  $('modalName').textContent=photo.name
+  pair.dataset.horizontal=String(photo.w>photo.h)
+  $('outline').hidden=true
+  $('full').src=media(photo.id+'-full.jpg')
+  $('full').alt=photo.name+'，完整原片'
+  $('result').src=media(photo.id+'-after.jpg')
+  $('result').alt=photo.name+'，最终成片'
+  $('framing').textContent=photo.framing
+  requestAnimationFrame(placeCrop)
+}
+async function show(i) {
+  playback(false)
+  const token=++version
+  page=(i+photos.length)%photos.length
+  const photo=photos[page]
+  if (location.protocol==='https:' || location.protocol==='http:') {
+    if (location.hash || page!==0) history.replaceState(null,'','#'+photo.id)
+  }
+  stage.style.aspectRatio=photo.w+' / '+photo.h
+  $('app').dataset.wide=String(photo.w>photo.h)
+  document.querySelector('.intro').dataset.id=photo.id
+  $('layout').textContent=photo.ratio
+  const before=media(photo.id+'-before.jpg')
+  const after=media(photo.id+'-after.jpg')
+  $('title').textContent=photo.name
+  document.title=photo.name+' · 叠映修图对比'
+  $('counter').textContent=fmt(page+1)+' / '+fmt(photos.length)
+  $('copy').textContent=photo.note
+  $('settings').replaceChildren(...photo.settings.map(([key,value,unit])=>{
+    const block=document.createElement('div')
+    const dt=document.createElement('dt'),dd=document.createElement('dd')
+    dt.textContent=key
+    dd.textContent=value
+    if (unit) { const small=document.createElement('small');small.textContent=unit;dd.append(small) }
+    block.append(dt,dd)
+    return block
+  }))
+  $('download').href=media(photo.id+'.gif')
+  if (!localFiles) $('download').download='Dieying-'+photo.id+'.gif'
+  $('download').setAttribute('aria-label',(localFiles ? '打开':'下载')+photo.name+'的修图过程 GIF')
+  tracks.forEach((button,n)=>button.setAttribute('aria-pressed',String(page===n)))
+  if (pair.open) showPair()
+  setSplit(50)
+  $('warning').hidden=true
+  stage.setAttribute('aria-busy','true')
+  $('pre').style.visibility='hidden'
+  $('post').style.visibility='hidden'
+  try {
+    const pics=await Promise.all([before,after].map(async src=>{
+      const pic = new Image()
+      pic.src=src
+      await pic.decode()
+      return pic
+    }))
+    if (token!==version) return
+    if (pics[0].naturalWidth!==pics[1].naturalWidth || pics[0].naturalHeight!==pics[1].naturalHeight) throw new Error('images have different sizes')
+    $('pre').src=before
+    $('post').src=after
+    $('pre').alt=photo.name+'，按成片取景，未经调色'
+    $('post').alt=photo.name+'，调色后的成片'
+    $('pre').style.visibility='visible'
+    $('post').style.visibility='visible'
+  } catch (error) {
+    if (token===version) $('warning').hidden=false
+  } finally {
+    if(token===version) stage.setAttribute('aria-busy','false')
+  }
+}
+$('open').onclick=()=>{
+  playback(false)
+  showPair()
+  pair.showModal()
+  $('close').focus({preventScroll:true})
+}
+$('close').onclick=()=>pair.close()
+pair.onclick=e=>{
+  const r=pair.getBoundingClientRect()
+  if(e.target===pair && (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)) pair.close()
+}
+$('prev').onclick=$('prevPair').onclick=()=>show(page-1)
+$('next').onclick=$('nextPair').onclick=()=>show(page+1)
+$('demo').onclick=()=>playback(!running)
+split.oninput=()=>{playback(false);setSplit(Number(split.value))}
+split.onpointerdown=()=>playback(false)
+split.ondblclick=()=>{playback(false);setSplit(50)}
+window.addEventListener('resize',()=>setSplit(Number(split.value)))
+document.addEventListener('visibilitychange',()=>{ if(document.hidden)playback(false) })
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.altKey||e.ctrlKey||e.shiftKey||e.target===split) return
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft') {
+    e.preventDefault()
+    show(page+(e.key==='ArrowRight' ? 1:-1))
+  }
+})
+function placeCrop() {
+  const el=$('full'),box=$('outline')
+  if (!pair.open || !el.complete || !el.naturalWidth || $('mark').getAttribute('aria-pressed')!=='true') { box.hidden=true;return }
+  const scale=Math.min(el.clientWidth/el.naturalWidth,el.clientHeight/el.naturalHeight)
+  const w=el.naturalWidth*scale,h=el.naturalHeight*scale
+  const [x,y,r,t]=photos[page].crop
+  Object.assign(box.style,{left:((el.clientWidth-w)/2+x*w)+'px',top:((el.clientHeight-h)/2+y*h)+'px',width:(r*w)+'px',height:(t*h)+'px'})
+  box.hidden=false
+}
+$('full').onload=placeCrop
+new ResizeObserver(placeCrop).observe($('full'))
+$('mark').onclick=()=>{
+ const showCrop=$('mark').getAttribute('aria-pressed')!=='true'
+ $('mark').setAttribute('aria-pressed',String(showCrop))
+ $('mark').textContent=showCrop?'隐藏裁切框':'显示裁切框'
+ placeCrop()
+}
+
+if (localFiles) {
+  for (const id of ['download','cover']) {
+    const el=$(id)
+    el.removeAttribute('download')
+    el.target='_blank'
+    el.rel='noopener noreferrer'
+    el.lastChild.textContent=id==='download'?'打开 GIF':'打开四组对比 GIF'
+    el.querySelector('use').setAttribute('href','#arrow')
+  }
+}
+$('cover').href=media('comparison.gif')
+$('app').hidden=false
+function fromHash() {
+  const index=photos.findIndex(p=>p.id===location.hash.substring(1))
+  show(index<0?0:index)
+}
+window.addEventListener('hashchange',fromHash)
+fromHash()
+</script>
+</body>
+</html>

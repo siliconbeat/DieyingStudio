@@ -4,9 +4,40 @@
 
 A native macOS photo editor and local command-line tool for non-destructive editing, near-duplicate selection, group color matching and subject-aware collages. Built with SwiftUI, Core Image, Vision and ImageIO. No third-party dependencies.
 
+**[拖动查看修图前后](https://siliconbeat.github.io/DieyingStudio/)** · [四组对比 GIF](#修图前后) · [安装](#安装)
+
 ![叠映编辑器，展示用三张示例插画制作的封面](Docs/editor.png)
 
 **1.2.0** · macOS 14 及以上 · [智能整理](Docs/Smart.md) · [批处理指南](Docs/Batch.md) · [排版示例](Examples/story.json) · [局部修改示例](Examples/adjust.json) · [MIT 许可](LICENSE)
+
+## 修图前后
+
+从山湖倒影到刚出锅的桑拿鸡，四组实拍展示裁切和调色带来的变化。前两组上下对照，后两组左右对照。
+
+[![山湖倒影、湖畔晨光、金顶楼阁、顺德桑拿湛江鸡的修图前后对比](showcase/media/comparison.gif)](https://siliconbeat.github.io/DieyingStudio/)
+
+**[打开互动对比页](https://siliconbeat.github.io/DieyingStudio/)**，拖动滑杆看同一构图下的色调变化。点「原片与成片」再选「显示裁切框」，就能看到每张照片是怎么取景的。
+
+[四组静态总览](showcase/media/overview.jpg) · [山湖倒影](showcase/media/lake.gif) · [湖畔晨光](showcase/media/light.gif) · [金顶楼阁](showcase/media/tower.gif) · [顺德桑拿湛江鸡](showcase/media/chicken.gif)
+
+<details>
+<summary>展开查看四张照片各自的裁切和调色 GIF</summary>
+
+#### [山湖倒影](https://siliconbeat.github.io/DieyingStudio/#lake)
+
+![山湖倒影的原片、裁切范围与成片](showcase/media/lake.gif)
+
+#### [湖畔晨光](https://siliconbeat.github.io/DieyingStudio/#light)
+
+![湖畔晨光的原片、裁切范围与成片](showcase/media/light.gif)
+
+| [金顶楼阁](https://siliconbeat.github.io/DieyingStudio/#tower) | [顺德桑拿湛江鸡](https://siliconbeat.github.io/DieyingStudio/#chicken) |
+| :---: | :---: |
+| ![金顶楼阁的原片、裁切范围与成片](showcase/media/tower.gif) | ![顺德桑拿湛江鸡的原片、裁切范围与成片](showcase/media/chicken.gif) |
+
+</details>
+
+实拍照片仅供效果演示，均已缩小并移除拍摄信息。照片不适用项目的 MIT 代码许可。
 
 ## 安装
 
@@ -94,7 +125,7 @@ batch="$PWD/build/叠映.app/Contents/Helpers/DieyingBatch"
 
 ## 开发与测试
 
-在有图形环境和 HEIC 编解码支持的 Mac 上运行。下面的测试自行绘制素材、写入模拟拍摄参数和虚构定位，无需访问照片图库。仓库截图也使用绘制的示例素材。
+在有图形环境和 HEIC 编解码支持的 Mac 上运行。下面的测试自行绘制素材、写入模拟拍摄参数和虚构定位，无需访问照片图库。编辑器界面截图也使用绘制的示例素材。
 
 ```sh
 ./build.sh
